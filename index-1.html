@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SharedHomes.ng — Making Lagos Living Easy</title>
+
+  <!--
+    FIX 1 — CSS fallback so the screen is dark immediately,
+    before any script has loaded.
+  -->
+  <style>
+    html, body { background-color: #0A0F1E; color: #ffffff; }
+  </style>
+
+  <!--
+    FIX 2 — Standard Tailwind Play CDN script.
+    Must come BEFORE the tailwind.config assignment.
+  -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!--
+    FIX 3 — Config in its own script tag, after the CDN script.
+    The Play CDN exposes `tailwind` synchronously once its script
+    executes, so a subsequent script tag is guaranteed safe.
+  -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              900: '#0A0F1E',
+              800: '#0D1526',
+              700: '#111D35',
+              600: '#162244',
+            },
+            emerald: {
+              500: '#10B981',
+              400: '#34D399',
+              300: '#6EE7B7',
+            },
+            gold: '#F5C842',
+          },
+          fontFamily: {
+            display: ['Syne', 'sans-serif'],
+            body: ['DM Sans', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'DM Sans', sans-serif; background: #0A0F1E; color: #fff; }
+    h1, h2, h3, h4, .font-display { font-family: 'Syne', sans-serif; }
+
+    /* Animated gradient mesh */
+    .hero-mesh {
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 40%, rgba(16,185,129,0.13) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 80% at 80% 60%, rgba(10,15,30,0.95) 0%, transparent 80%),
+        radial-gradient(ellipse 100% 100% at 50% 0%, rgba(22,34,68,0.8) 0%, transparent 60%),
+        #0A0F1E;
+    }
+    .card-glass {
+      background: rgba(13,21,38,0.85);
+      border: 1px solid rgba(16,185,129,0.15);
+      backdrop-filter: blur(12px);
+    }
+    .card-glass:hover {
+      border-color: rgba(16,185,129,0.45);
+      transform: translateY(-3px);
+      transition: all 0.3s ease;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #10B981, #059669);
+      color: #fff;
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 20px rgba(16,185,129,0.35);
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 28px rgba(16,185,129,0.5); }
+
+    /* Header glow line */
+    .header-border { border-bottom: 1px solid rgba(16,185,129,0.18); }
+
+    /* Search box */
+    .search-glass {
+      background: rgba(13,21,38,0.9);
+      border: 1px solid rgba(16,185,129,0.25);
+      backdrop-filter: blur(20px);
+    }
+    select, input {
+      background: rgba(10,15,30,0.6);
+      border: 1px solid rgba(16,185,129,0.2);
+      color: #fff;
+      font-family: 'DM Sans', sans-serif;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    select:focus, input:focus { border-color: #10B981; }
+    select option { background: #0D1526; color: #fff; }
+
+    /* Property image placeholder with gradient */
+    .prop-img-1 { background: linear-gradient(135deg, #0D2B3E 0%, #1a4a3a 100%); }
+    .prop-img-2 { background: linear-gradient(135deg, #1a2a4a 0%, #0e3a2e 100%); }
+    .prop-img-3 { background: linear-gradient(135deg, #0a2030 0%, #1e3a25 100%); }
+    .prop-img-4 { background: linear-gradient(135deg, #152040 0%, #0b3530 100%); }
+    .prop-img-5 { background: linear-gradient(135deg, #0f1e38 0%, #143b28 100%); }
+    .prop-img-6 { background: linear-gradient(135deg, #1a2240 0%, #104535 100%); }
+
+    /* Badge */
+    .badge-verified { background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.4); color: #34D399; }
+    .badge-type { background: rgba(245,200,66,0.12); border: 1px solid rgba(245,200,66,0.3); color: #F5C842; }
+
+    /* Social grid */
+    .social-card {
+      background: linear-gradient(135deg, rgba(13,21,38,0.95), rgba(16,185,129,0.08));
+      border: 1px solid rgba(16,185,129,0.12);
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .social-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 40%, rgba(10,15,30,0.9) 100%);
+    }
+    .social-card:hover .social-overlay { opacity: 1; }
+    .social-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(16,185,129,0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.3s;
+      z-index: 2;
+    }
+
+    /* Floating WhatsApp */
+    .whatsapp-fab {
+      background: linear-gradient(135deg, #25D366, #128C7E);
+      box-shadow: 0 6px 32px rgba(37,211,102,0.5);
+      animation: pulse-fab 2.5s infinite;
+    }
+    @keyframes pulse-fab {
+      0%, 100% { box-shadow: 0 6px 32px rgba(37,211,102,0.5); }
+      50% { box-shadow: 0 6px 48px rgba(37,211,102,0.8); }
+    }
+
+    /* Accent line */
+    .accent-line {
+      width: 48px; height: 3px;
+      background: linear-gradient(90deg, #10B981, #34D399);
+      border-radius: 2px;
+    }
+
+    /* Scroll animations */
+    .fade-up { opacity: 0; transform: translateY(28px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+    /* Stats bar */
+    .stat-bar { border: 1px solid rgba(16,185,129,0.15); background: rgba(16,185,129,0.05); }
+
+    /* Noise overlay */
+    .noise::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      opacity: 0.3;
+    }
+
+    /* Section heading */
+    .section-heading { font-family: 'Syne', sans-serif; font-weight: 800; }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- ═══════════════════════════════════════════
+       HEADER
+  ═══════════════════════════════════════════ -->
+  <header class="sticky top-0 z-50 bg-navy-900 header-border">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <!-- Logo -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg btn-primary flex items-center justify-center flex-shrink-0">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </div>
+        <div>
+          <span class="font-display font-800 text-lg leading-none text-white tracking-tight">SharedHomes<span class="text-emerald-500">.ng</span></span>
+          <p class="text-xs text-emerald-400/60 font-body leading-none mt-0.5">Lagos Co-Living</p>
+        </div>
+      </div>
+
+      <!-- Nav -->
+      <nav class="hidden md:flex items-center gap-6 text-sm text-white/60 font-body">
+        <a href="#listings" class="hover:text-emerald-400 transition-colors">Listings</a>
+        <a href="#social" class="hover:text-emerald-400 transition-colors">Community</a>
+        <a href="#footer" class="hover:text-emerald-400 transition-colors">About</a>
+      </nav>
+
+      <!-- CTA -->
+      <a href="tel:08038316419" class="btn-primary px-4 py-2 rounded-lg text-sm flex items-center gap-2">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13 19.79 19.79 0 0 1 1.61 4.41 2 2 0 0 1 3.59 2.23h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.18 6.18l1.86-1.86a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        Contact
+      </a>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════
+       HERO
+  ═══════════════════════════════════════════ -->
+  <section class="hero-mesh relative noise overflow-hidden pt-16 pb-20 px-4">
+    <!-- Decorative circles -->
+    <div class="absolute -top-20 -right-20 w-80 h-80 rounded-full" style="background:radial-gradient(circle, rgba(16,185,129,0.08) 0%, transparent 70%);"></div>
+    <div class="absolute top-1/2 -left-10 w-60 h-60 rounded-full" style="background:radial-gradient(circle, rgba(16,185,129,0.06) 0%, transparent 70%);"></div>
+
+    <div class="max-w-2xl mx-auto text-center relative z-10">
+      <!-- Pill badge -->
+      <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full mb-6 text-xs font-body" style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="text-emerald-400 font-medium">Lagos's #1 Co-Living Platform</span>
+      </div>
+
+      <h1 class="section-heading text-4xl sm:text-5xl md:text-6xl leading-tight mb-4 text-white">
+        Making Lagos<br /><span class="text-emerald-500">Living</span> Easy.
+      </h1>
+      <p class="font-body text-white/55 text-base sm:text-lg mb-10 max-w-lg mx-auto leading-relaxed">
+        Premium shared apartments across Lekki, Ajah & Victoria Island. Verified rooms, flexible leases, zero wahala.
+      </p>
+
+      <!-- Search Box -->
+      <div class="search-glass rounded-2xl p-4 sm:p-5 text-left max-w-xl mx-auto">
+        <p class="text-xs text-emerald-400/70 font-display font-600 uppercase tracking-wider mb-3">Find Your Space</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+          <!-- Location -->
+          <div>
+            <label class="block text-xs text-white/40 mb-1.5 font-body">Location</label>
+            <div class="relative">
+              <div class="absolute left-3 top-1/2 -translate-y-1/2 text-emerald-500/70">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              </div>
+              <select class="w-full rounded-xl pl-9 pr-3 py-2.5 text-sm text-white/80 appearance-none">
+                <option value="">All Locations</option>
+                <option>Lekki Phase 1</option>
+                <option>Lekki Phase 2</option>
+                <option>Ajah</option>
+                <option>Victoria Island</option>
+                <option>Ikoyi</option>
+              </select>
+            </div>
+          </div>
+          <!-- Budget -->
+          <div>
+            <label class="block text-xs text-white/40 mb-1.5 font-body">Monthly Budget</label>
+            <div class="relative">
+              <div class="absolute left-3 top-1/2 -translate-y-1/2 text-emerald-500/70">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              </div>
+              <select class="w-full rounded-xl pl-9 pr-3 py-2.5 text-sm text-white/80 appearance-none">
+                <option value="">Any Budget</option>
+                <option>Under ₦150k</option>
+                <option>₦150k – ₦250k</option>
+                <option>₦250k – ₦400k</option>
+                <option>₦400k+</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <button class="btn-primary w-full py-3 rounded-xl text-sm flex items-center justify-center gap-2">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Search Available Rooms
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats bar -->
+    <div class="max-w-2xl mx-auto mt-10 relative z-10">
+      <div class="stat-bar rounded-2xl px-6 py-4 grid grid-cols-3 gap-4 text-center">
+        <div>
+          <p class="font-display font-700 text-2xl text-emerald-400">200+</p>
+          <p class="text-xs text-white/40 font-body mt-0.5">Verified Rooms</p>
+        </div>
+        <div class="border-l border-r border-emerald-500/10">
+          <p class="font-display font-700 text-2xl text-emerald-400">98%</p>
+          <p class="text-xs text-white/40 font-body mt-0.5">Satisfaction Rate</p>
+        </div>
+        <div>
+          <p class="font-display font-700 text-2xl text-emerald-400">3</p>
+          <p class="text-xs text-white/40 font-body mt-0.5">Prime Locations</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       PROPERTY LISTINGS
+  ═══════════════════════════════════════════ -->
+  <section id="listings" class="py-16 px-4" style="background:#080D1A;">
+    <div class="max-w-6xl mx-auto">
+      <!-- Section header -->
+      <div class="mb-10 fade-up">
+        <div class="accent-line mb-3"></div>
+        <h2 class="section-heading text-3xl sm:text-4xl text-white mb-2">Available <span class="text-emerald-500">Listings</span></h2>
+        <p class="font-body text-white/50 text-sm">All properties are verified and move-in ready</p>
+      </div>
+
+      <!-- Filter pills -->
+      <div class="flex gap-2 mb-8 overflow-x-auto pb-2 fade-up" style="scrollbar-width:none;">
+        <button class="btn-primary px-4 py-1.5 rounded-full text-xs whitespace-nowrap flex-shrink-0">All Rooms</button>
+        <button class="px-4 py-1.5 rounded-full text-xs whitespace-nowrap flex-shrink-0 text-white/60 border border-white/10 hover:border-emerald-500/40 transition-colors">Lekki</button>
+        <button class="px-4 py-1.5 rounded-full text-xs whitespace-nowrap flex-shrink-0 text-white/60 border border-white/10 hover:border-emerald-500/40 transition-colors">Ajah</button>
+        <button class="px-4 py-1.5 rounded-full text-xs whitespace-nowrap flex-shrink-0 text-white/60 border border-white/10 hover:border-emerald-500/40 transition-colors">Victoria Island</button>
+        <button class="px-4 py-1.5 rounded-full text-xs whitespace-nowrap flex-shrink-0 text-white/60 border border-white/10 hover:border-emerald-500/40 transition-colors">Semi-Masters</button>
+      </div>
+
+      <!-- Cards grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+
+        <!-- Card 1 -->
+        <div class="card-glass rounded-2xl overflow-hidden fade-up">
+          <div class="prop-img-1 h-48 relative flex items-center justify-center">
+            <!-- Decorative room icon -->
+            <div class="opacity-20">
+              <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+            </div>
+            <div class="absolute top-3 left-3 flex gap-2">
+              <span class="badge-verified text-xs px-2 py-0.5 rounded-full font-display font-600 flex items-center gap-1">
+                <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                Verified
+              </span>
+              <span class="badge-type text-xs px-2 py-0.5 rounded-full font-display font-600">Semi-Masters</span>
+            </div>
+            <div class="absolute top-3 right-3 bg-navy-900/90 rounded-full p-1.5">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </div>
+            <div class="absolute bottom-3 left-3 bg-emerald-500 px-3 py-1 rounded-lg">
+              <span class="font-display font-700 text-white text-sm">₦250k<span class="font-400 text-xs">/mo</span></span>
+            </div>
+          </div>
+          <div class="p-4">
+            <h3 class="font-display font-700 text-white text-base mb-1">Lekki Phase 1 Suite</h3>
+            <p class="text-white/45 text-xs flex items-center gap-1 mb-3 font-body">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              Lekki Phase 1, Lagos
+            </p>
+            <div class="flex gap-3 text-xs text-white/50 mb-4 font-body">
+              <span class="flex items-center gap-1"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Shared 3-bed</span>
+              <span class="flex items-center gap-1"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Secure</span>
+              <span class="flex items-center gap-1"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8.56 2.75c4.37 6.03 6.02 9.42 8.03 17.72m2.54-15.38c-3.72 4.35-8.94 5.66-16.88 5.85m19.5 1.9c-3.5-.93-6.63-.82-8.94 0-2.58.92-5.01 2.86-7.44 6.32"/></svg>Wi-Fi Ready</span>
+            </div>
+            <button class="btn-primary w-full py-2.5 rounded-xl text-xs">View Details</button>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="card-glass rounded-2xl overflow-hidden fade-up" style="transition-delay:0.1s">
+          <div class="prop-img-2 h-48 relative flex items-center justify-center">
+            <div class="opacity-20">
+              <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="1" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            </div>
+            <div class="absolute top-3 left-3 flex gap-2">
+              <span class="badge-verified text-xs px-2 py-0.5 rounded-full font-display font-600 flex items-center gap-1">
+                <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                Verified
+              </span>
+              <span class="badge-type text-xs px-2 py-0.5 rounded-full font-display font-600">Self-Con</span>
+            </div>
+            <div class="absolute top-3 right-3 bg-navy-900/90 rounded-full p-1.5">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </div>
+            <div class="absolute bottom-3 left-3 bg-emerald-500 px-3 py-1 rounded-lg">
+              <span class="font-display font-700 text-white text-sm">₦180k<span class="font-400 text-xs">/mo</span></span>
+            </div>
+          </div>
+          <div class="p-4">
+            <h3 class="font-display font-700 text-white text-base mb-1">Ajah Studio Plus</h3>
+            <p class="text-white/45 text-xs flex items-center gap-1 mb-3 font-body">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              Ajah, Lagos
+            </p>
+            <div class="flex gap-3 text-xs text-white/50 mb-4 font-body">
+              <span class="flex items-center gap-1"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Self-Con</span>
+              <span class="flex items-center gap-1"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Secure</span>
+              <span class="flex items-center gap-1"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8.56 2.75c4.37 6.03 6.02 9.42 8.03 17.72m2.54-15.38c-3.72 4.35-8.94 5.66-16.88 5.85m19.5 1.9c-3.5-.93-6.63-.82-8.94 0-2.58.92-5.01 2.86-7.44 6.32"/></svg>Wi-Fi Ready</span>
+            </div>
+            <button class="btn-primary w-full py-2.5 rounded-xl text-xs">View Details</button>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="card-glass rounded-2xl overflow-hidden fade-up" style="transition-delay:0.2s">
+          <div class="prop-img-3 h-48 relative flex items-center justify-center">
+            <div class="opacity-20">
+              <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="1" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            </div>
+            <div class="absolute top-3 left-3 flex gap-2">
+              <span class="badge-verified text-xs px-2 py-0.5 rounded-full font-display font-600 flex items-center gap-1">
+                <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                Verified
+              </span>
+              <span class="badge-type text-xs px-2 py-0.5 rounded-full font-display font-600">Semi-Masters</span>
+            </div>
+            <div class="absolute top-3 right-3 bg-navy-900/90 rounded-full p-1.5">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </div>
+            <div class="absolute bottom-3 left-3" style="background:linear-gradient(135deg,#F5C842,#e6a800);padding:4px 12px;border-radius:8px;">
+              <span class="font-display font-700 text-navy-900 text-sm">₦350k<span class="font-400 text-xs">/mo</span></span>
+            </div>
+          </div>
+          <div class="p-4">
+            <h3 class="font-display font-700 text-white text-base mb-1">VI Premium Flat</h3>
+            <p class="text-white/45 text-xs flex items-center gap-1 mb-3 font-body">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              Victoria Island, Lagos
+            </p>
+            <div class="flex gap-3 text-xs text-white/50 mb-4 font-body">
+              <span class="flex items-center gap-1"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Shared 2-bed</span>
+              <span class="flex items-center gap-1"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>24/7 Security</span>
+              <span class="flex items-center gap-1"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8.56 2.75c4.37 6.03 6.02 9.42 8.03 17.72m2.54-15.38c-3.72 4.35-8.94 5.66-16.88 5.85m19.5 1.9c-3.5-.93-6.63-.82-8.94 0-2.58.92-5.01 2.86-7.44 6.32"/></svg>Fibre</span>
+            </div>
+            <button class="btn-primary w-full py-2.5 rounded-xl text-xs">View Details</button>
+          </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="card-glass rounded-2xl overflow-hidden fade-up" style="transition-delay:0.05s">
+          <div class="prop-img-4 h-48 relative flex items-center justify-center">
+            <div class="opacity-20">
+              <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="1"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+            </div>
+            <div class="absolute top-3 left-3 flex gap-2">
+              <span class="badge-verified text-xs px-2 py-0.5 rounded-full font-display font-600 flex items-center gap-1">
+                <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                Verified
+              </span>
+              <span class="badge-type text-xs px-2 py-0.5 rounded-full font-display font-600">Room Only</span>
+            </div>
+            <div class="absolute bottom-3 left-3 bg-emerald-500 px-3 py-1 rounded-lg">
+              <span class="font-display font-700 text-white text-sm">₦120k<span class="font-400 text-xs">/mo</span></span>
+            </div>
+          </div>
+          <div class="p-4">
+            <h3 class="font-display font-700 text-white text-base mb-1">Ajah Budget Room</h3>
+            <p class="text-white/45 text-xs flex items-center gap-1 mb-3 font-body">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              Ajah, Lagos
+            </p>
+            <div class="flex gap-3 text-xs text-white/50 mb-4 font-body">
+              <span class="flex items-center gap-1"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Single Room</span>
+              <span class="flex items-center gap-1"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Secure</span>
+              <span class="flex items-center gap-1"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>Wi-Fi</span>
+            </div>
+            <button class="btn-primary w-full py-2.5 rounded-xl text-xs">View Details</button>
+          </div>
+        </div>
+
+        <!-- Card 5 -->
+        <div class="card-glass rounded-2xl overflow-hidden fade-up" style="transition-delay:0.15s">
+          <div class="prop-img-5 h-48 relative flex items-center justify-center">
+            <div class="opacity-20">
+              <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="1"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            </div>
+            <div class="absolute top-3 left-3 flex gap-2">
+              <span class="badge-verified text-xs px-2 py-0.5 rounded-full font-display font-600 flex items-center gap-1">
+                <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                Verified
+              </span>
+              <span class="badge-type text-xs px-2 py-0.5 rounded-full font-display font-600">Semi-Masters</span>
+            </div>
+            <div class="absolute bottom-3 left-3 bg-emerald-500 px-3 py-1 rounded-lg">
+              <span class="font-display font-700 text-white text-sm">₦280k<span class="font-400 text-xs">/mo</span></span>
+            </div>
+          </div>
+          <div class="p-4">
+            <h3 class="font-display font-700 text-white text-base mb-1">Lekki 2 Modern Flat</h3>
+            <p class="text-white/45 text-xs flex items-center gap-1 mb-3 font-body">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              Lekki Phase 2, Lagos
+            </p>
+            <div class="flex gap-3 text-xs text-white/50 mb-4 font-body">
+              <span class="flex items-center gap-1"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Shared 4-bed</span>
+              <span class="flex items-center gap-1"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Gate-house</span>
+              <span class="flex items-center gap-1"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>Fibre</span>
+            </div>
+            <button class="btn-primary w-full py-2.5 rounded-xl text-xs">View Details</button>
+          </div>
+        </div>
+
+        <!-- Card 6 -->
+        <div class="card-glass rounded-2xl overflow-hidden fade-up" style="transition-delay:0.25s">
+          <div class="prop-img-6 h-48 relative flex items-center justify-center">
+            <div class="opacity-20">
+              <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="1"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            </div>
+            <div class="absolute top-3 left-3 flex gap-2">
+              <span class="badge-verified text-xs px-2 py-0.5 rounded-full font-display font-600 flex items-center gap-1">
+                <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                Verified
+              </span>
+              <span class="badge-type text-xs px-2 py-0.5 rounded-full font-display font-600">Semi-Masters</span>
+            </div>
+            <div class="absolute bottom-3 left-3" style="background:linear-gradient(135deg,#F5C842,#e6a800);padding:4px 12px;border-radius:8px;">
+              <span class="font-display font-700 text-navy-900 text-sm">₦420k<span class="font-400 text-xs">/mo</span></span>
+            </div>
+          </div>
+          <div class="p-4">
+            <h3 class="font-display font-700 text-white text-base mb-1">Ikoyi Luxury Suite</h3>
+            <p class="text-white/45 text-xs flex items-center gap-1 mb-3 font-body">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              Ikoyi, Lagos
+            </p>
+            <div class="flex gap-3 text-xs text-white/50 mb-4 font-body">
+              <span class="flex items-center gap-1"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Serviced Apt</span>
+              <span class="flex items-center gap-1"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>CCTV</span>
+              <span class="flex items-center gap-1"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>Fibre+</span>
+            </div>
+            <button class="btn-primary w-full py-2.5 rounded-xl text-xs">View Details</button>
+          </div>
+        </div>
+
+      </div><!-- end grid -->
+
+      <!-- Load more -->
+      <div class="text-center mt-10 fade-up">
+        <button class="px-8 py-3 rounded-xl text-sm font-display font-600 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/10 transition-all">
+          View All Listings →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       WHY SHAREDHOMES
+  ═══════════════════════════════════════════ -->
+  <section class="py-16 px-4 hero-mesh">
+    <div class="max-w-4xl mx-auto">
+      <div class="text-center mb-10 fade-up">
+        <div class="accent-line mx-auto mb-3"></div>
+        <h2 class="section-heading text-3xl sm:text-4xl text-white mb-2">Why Choose <span class="text-emerald-500">Us?</span></h2>
+        <p class="font-body text-white/50 text-sm">The SharedHomes.ng difference</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <div class="card-glass rounded-2xl p-5 text-center fade-up">
+          <div class="w-12 h-12 rounded-xl btn-primary flex items-center justify-center mx-auto mb-4">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3 class="font-display font-700 text-white text-base mb-2">100% Verified</h3>
+          <p class="text-white/50 text-xs font-body leading-relaxed">Every listing is physically inspected and verified by our team before going live.</p>
+        </div>
+        <div class="card-glass rounded-2xl p-5 text-center fade-up" style="transition-delay:0.1s">
+          <div class="w-12 h-12 rounded-xl btn-primary flex items-center justify-center mx-auto mb-4">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          </div>
+          <h3 class="font-display font-700 text-white text-base mb-2">Flexible Leases</h3>
+          <p class="text-white/50 text-xs font-body leading-relaxed">Monthly payments. No annual lock-in. Move in and out on your own terms.</p>
+        </div>
+        <div class="card-glass rounded-2xl p-5 text-center fade-up" style="transition-delay:0.2s">
+          <div class="w-12 h-12 rounded-xl btn-primary flex items-center justify-center mx-auto mb-4">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <h3 class="font-display font-700 text-white text-base mb-2">Vetted Housemates</h3>
+          <p class="text-white/50 text-xs font-body leading-relaxed">We screen all tenants so you live with professionals and trustworthy people.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       SOCIAL PROOF / SOCIAL FEED
+  ═══════════════════════════════════════════ -->
+  <section id="social" class="py-16 px-4" style="background:#080D1A;">
+    <div class="max-w-6xl mx-auto">
+      <div class="flex items-end justify-between mb-8 fade-up">
+        <div>
+          <div class="accent-line mb-3"></div>
+          <h2 class="section-heading text-3xl sm:text-4xl text-white mb-1">Our <span class="text-emerald-500">Community</span></h2>
+          <p class="font-body text-white/50 text-sm">Follow us @SharedHomes.ng</p>
+        </div>
+        <div class="flex gap-3">
+          <a href="#" class="w-9 h-9 rounded-xl card-glass flex items-center justify-center hover:border-emerald-500/40 transition-colors">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+          </a>
+          <a href="#" class="w-9 h-9 rounded-xl card-glass flex items-center justify-center hover:border-emerald-500/40 transition-colors">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- TikTok/IG-style grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+
+        <!-- Post 1 — large -->
+        <div class="social-card rounded-2xl overflow-hidden row-span-2 col-span-1 sm:col-span-1 min-h-64 sm:min-h-96 fade-up" style="background:linear-gradient(160deg,#0d2535,#0e3a25);">
+          <div class="h-full flex flex-col justify-end p-4 relative z-10 min-h-64 sm:min-h-96">
+            <div class="social-overlay rounded-2xl">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="white" stroke="white" stroke-width="1"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            </div>
+            <div class="absolute top-3 right-3 bg-navy-900/80 rounded-full px-2 py-0.5 flex items-center gap-1">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="#10B981"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+              <span class="text-white/80 text-xs">TikTok</span>
+            </div>
+            <p class="text-white font-display font-700 text-sm leading-snug">"Tour of my new Lekki room 🏠✨"</p>
+            <div class="flex items-center gap-2 mt-2">
+              <div class="w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center text-xs font-bold text-white">A</div>
+              <span class="text-white/60 text-xs">@adeola_lagos</span>
+              <span class="ml-auto text-emerald-400 text-xs font-display">24.3k ♥</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Post 2 -->
+        <div class="social-card rounded-2xl overflow-hidden min-h-44 sm:min-h-48 fade-up" style="background:linear-gradient(135deg,#1a2040,#0c3028);transition-delay:0.1s">
+          <div class="h-full flex flex-col justify-end p-3 relative z-10 min-h-44 sm:min-h-48">
+            <div class="social-overlay rounded-2xl">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" fill="#0D1526"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5" stroke="#0D1526"/></svg>
+            </div>
+            <div class="absolute top-3 right-3 bg-navy-900/80 rounded-full px-2 py-0.5 flex items-center gap-1">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="#E1306C"><rect x="2" y="2" width="20" height="20" rx="5"/></svg>
+              <span class="text-white/80 text-xs">IG</span>
+            </div>
+            <p class="text-white font-display font-700 text-xs leading-snug">"Living my best life in Lagos 🌆"</p>
+            <span class="text-emerald-400 text-xs mt-1 font-display">12.1k ♥</span>
+          </div>
+        </div>
+
+        <!-- Post 3 -->
+        <div class="social-card rounded-2xl overflow-hidden min-h-44 sm:min-h-48 fade-up" style="background:linear-gradient(135deg,#0a2030,#15402a);transition-delay:0.2s">
+          <div class="h-full flex flex-col justify-end p-3 relative z-10 min-h-44 sm:min-h-48">
+            <div class="social-overlay rounded-2xl">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            </div>
+            <div class="absolute top-3 right-3 bg-navy-900/80 rounded-full px-2 py-0.5 flex items-center gap-1">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="#10B981"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87"/></svg>
+              <span class="text-white/80 text-xs">TikTok</span>
+            </div>
+            <p class="text-white font-display font-700 text-xs leading-snug">"Ajah apartment check ✅"</p>
+            <span class="text-emerald-400 text-xs mt-1 font-display">8.7k ♥</span>
+          </div>
+        </div>
+
+        <!-- Post 4 -->
+        <div class="social-card rounded-2xl overflow-hidden min-h-44 sm:min-h-48 fade-up hidden lg:block" style="background:linear-gradient(135deg,#182238,#103525);transition-delay:0.3s">
+          <div class="h-full flex flex-col justify-end p-3 relative z-10 min-h-44 sm:min-h-48">
+            <div class="social-overlay rounded-2xl">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><rect x="2" y="2" width="20" height="20" rx="5"/></svg>
+            </div>
+            <div class="absolute top-3 right-3 bg-navy-900/80 rounded-full px-2 py-0.5 flex items-center gap-1">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="#E1306C"><rect x="2" y="2" width="20" height="20" rx="5"/></svg>
+              <span class="text-white/80 text-xs">IG</span>
+            </div>
+            <p class="text-white font-display font-700 text-xs leading-snug">"VI flat tour — SharedHomes.ng 🔑"</p>
+            <span class="text-emerald-400 text-xs mt-1 font-display">19.4k ♥</span>
+          </div>
+        </div>
+
+        <!-- Post 5 -->
+        <div class="social-card rounded-2xl overflow-hidden min-h-44 sm:min-h-48 fade-up" style="background:linear-gradient(135deg,#0f1c38,#0d3520);transition-delay:0.15s">
+          <div class="h-full flex flex-col justify-end p-3 relative z-10 min-h-44 sm:min-h-48">
+            <div class="social-overlay rounded-2xl">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            </div>
+            <p class="text-white font-display font-700 text-xs leading-snug">"Moving in day vlog 📦"</p>
+            <span class="text-emerald-400 text-xs mt-1 font-display">5.2k ♥</span>
+          </div>
+        </div>
+
+        <!-- Post 6 -->
+        <div class="social-card rounded-2xl overflow-hidden min-h-44 sm:min-h-48 fade-up" style="background:linear-gradient(135deg,#1a2445,#0b3828);transition-delay:0.25s">
+          <div class="h-full flex flex-col justify-end p-3 relative z-10 min-h-44 sm:min-h-48">
+            <div class="social-overlay rounded-2xl">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><rect x="2" y="2" width="20" height="20" rx="5"/></svg>
+            </div>
+            <p class="text-white font-display font-700 text-xs leading-snug">"SharedHomes girls link-up 💚"</p>
+            <span class="text-emerald-400 text-xs mt-1 font-display">31.8k ♥</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- CTA -->
+      <div class="text-center mt-8 fade-up">
+        <a href="#" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-display font-600 text-white border border-emerald-500/30 hover:bg-emerald-500/10 transition-all">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+          Follow @SharedHomes.ng
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       TESTIMONIALS
+  ═══════════════════════════════════════════ -->
+  <section class="py-16 px-4" style="background:#0A0F1E;">
+    <div class="max-w-4xl mx-auto">
+      <div class="text-center mb-10 fade-up">
+        <div class="accent-line mx-auto mb-3"></div>
+        <h2 class="section-heading text-3xl sm:text-4xl text-white mb-1">Tenant <span class="text-emerald-500">Reviews</span></h2>
+        <p class="font-body text-white/50 text-sm">Hear from people who made the move</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+
+        <div class="card-glass rounded-2xl p-5 fade-up">
+          <div class="flex gap-1 mb-3">
+            <span class="text-yellow-400 text-sm">★★★★★</span>
+          </div>
+          <p class="text-white/70 text-sm font-body leading-relaxed mb-4">"SharedHomes.ng was a lifesaver when I relocated to Lagos. Found a verified room in Lekki within 48 hours. Zero stress, genuine listing."</p>
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-emerald-500 flex items-center justify-center font-display font-700 text-white text-sm">T</div>
+            <div>
+              <p class="font-display font-600 text-white text-sm">Tunde A.</p>
+              <p class="text-white/40 text-xs font-body">Lekki Phase 1 Tenant</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-glass rounded-2xl p-5 fade-up" style="transition-delay:0.1s">
+          <div class="flex gap-1 mb-3">
+            <span class="text-yellow-400 text-sm">★★★★★</span>
+          </div>
+          <p class="text-white/70 text-sm font-body leading-relaxed mb-4">"Monthly payments changed everything for me. I'm a corper and this made budgeting so easy. My room in Ajah is perfect and safe."</p>
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-emerald-500 flex items-center justify-center font-display font-700 text-white text-sm">C</div>
+            <div>
+              <p class="font-display font-600 text-white text-sm">Chioma N.</p>
+              <p class="text-white/40 text-xs font-body">Ajah Tenant</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       FOOTER
+  ═══════════════════════════════════════════ -->
+  <footer id="footer" class="bg-navy-900 border-t border-emerald-500/10 pt-12 pb-6 px-4">
+    <div class="max-w-6xl mx-auto">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-10">
+
+        <!-- Brand -->
+        <div class="sm:col-span-2 lg:col-span-1">
+          <div class="flex items-center gap-2.5 mb-4">
+            <div class="w-8 h-8 rounded-lg btn-primary flex items-center justify-center">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            </div>
+            <span class="font-display font-800 text-lg text-white">SharedHomes<span class="text-emerald-500">.ng</span></span>
+          </div>
+          <p class="text-white/45 text-sm font-body leading-relaxed mb-5">Premium co-living spaces across Lagos. Making urban living affordable, social, and stress-free.</p>
+          <div class="flex gap-3">
+            <a href="#" class="w-9 h-9 rounded-xl card-glass flex items-center justify-center hover:border-emerald-500/40 transition-colors">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+            </a>
+            <a href="#" class="w-9 h-9 rounded-xl card-glass flex items-center justify-center hover:border-emerald-500/40 transition-colors">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+            </a>
+            <a href="https://wa.me/2348038316419" class="w-9 h-9 rounded-xl card-glass flex items-center justify-center hover:border-emerald-500/40 transition-colors">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="#10B981"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div>
+          <p class="font-display font-700 text-white text-sm mb-4 uppercase tracking-wider">Quick Links</p>
+          <ul class="space-y-2.5">
+            <li><a href="#listings" class="text-white/50 text-sm hover:text-emerald-400 transition-colors font-body">Browse Listings</a></li>
+            <li><a href="#" class="text-white/50 text-sm hover:text-emerald-400 transition-colors font-body">How It Works</a></li>
+            <li><a href="#" class="text-white/50 text-sm hover:text-emerald-400 transition-colors font-body">List a Property</a></li>
+            <li><a href="#" class="text-white/50 text-sm hover:text-emerald-400 transition-colors font-body">About Us</a></li>
+            <li><a href="#" class="text-white/50 text-sm hover:text-emerald-400 transition-colors font-body">Blog</a></li>
+          </ul>
+        </div>
+
+        <!-- Locations -->
+        <div>
+          <p class="font-display font-700 text-white text-sm mb-4 uppercase tracking-wider">Locations</p>
+          <ul class="space-y-2.5">
+            <li><a href="#" class="text-white/50 text-sm hover:text-emerald-400 transition-colors font-body">Lekki Phase 1</a></li>
+            <li><a href="#" class="text-white/50 text-sm hover:text-emerald-400 transition-colors font-body">Lekki Phase 2</a></li>
+            <li><a href="#" class="text-white/50 text-sm hover:text-emerald-400 transition-colors font-body">Ajah</a></li>
+            <li><a href="#" class="text-white/50 text-sm hover:text-emerald-400 transition-colors font-body">Victoria Island</a></li>
+            <li><a href="#" class="text-white/50 text-sm hover:text-emerald-400 transition-colors font-body">Ikoyi</a></li>
+          </ul>
+        </div>
+
+        <!-- Contact -->
+        <div>
+          <p class="font-display font-700 text-white text-sm mb-4 uppercase tracking-wider">Contact Us</p>
+          <div class="space-y-3">
+            <a href="tel:08038316419" class="flex items-center gap-3 group">
+              <div class="w-8 h-8 rounded-lg card-glass flex items-center justify-center group-hover:border-emerald-500/40 transition-colors">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13 19.79 19.79 0 0 1 1.61 4.41 2 2 0 0 1 3.59 2.23h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.18 6.18l1.86-1.86a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              </div>
+              <span class="text-white/70 text-sm font-body group-hover:text-emerald-400 transition-colors">08038316419</span>
+            </a>
+            <a href="https://wa.me/2348038316419" class="flex items-center gap-3 group">
+              <div class="w-8 h-8 rounded-lg card-glass flex items-center justify-center group-hover:border-emerald-500/40 transition-colors">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="#10B981"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+              </div>
+              <span class="text-white/70 text-sm font-body group-hover:text-emerald-400 transition-colors">WhatsApp Us</span>
+            </a>
+            <a href="mailto:hello@sharedhomes.ng" class="flex items-center gap-3 group">
+              <div class="w-8 h-8 rounded-lg card-glass flex items-center justify-center group-hover:border-emerald-500/40 transition-colors">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              </div>
+              <span class="text-white/70 text-sm font-body group-hover:text-emerald-400 transition-colors">hello@sharedhomes.ng</span>
+            </a>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bottom bar -->
+      <div class="border-t border-emerald-500/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <p class="text-white/30 text-xs font-body text-center sm:text-left">© 2025 SharedHomes.ng. All rights reserved. Made in Lagos 🇳🇬</p>
+        <div class="flex gap-4">
+          <a href="#" class="text-white/30 text-xs hover:text-white/60 transition-colors font-body">Privacy</a>
+          <a href="#" class="text-white/30 text-xs hover:text-white/60 transition-colors font-body">Terms</a>
+          <a href="#" class="text-white/30 text-xs hover:text-white/60 transition-colors font-body">Cookies</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ═══════════════════════════════════════════
+       FLOATING WHATSAPP BUTTON
+  ═══════════════════════════════════════════ -->
+  <a href="https://wa.me/2348038316419?text=Hi%20SharedHomes.ng!%20I'm%20looking%20for%20a%20room%20in%20Lagos."
+     target="_blank"
+     class="whatsapp-fab fixed bottom-6 right-5 z-50 w-14 h-14 rounded-full flex items-center justify-center"
+     aria-label="Chat on WhatsApp">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+    <!-- Notification dot -->
+    <span class="absolute -top-0.5 -right-0.5 w-4 h-4 bg-white rounded-full flex items-center justify-center">
+      <span class="w-2.5 h-2.5 bg-emerald-500 rounded-full animate-ping absolute"></span>
+      <span class="w-2 h-2 bg-emerald-500 rounded-full"></span>
+    </span>
+  </a>
+
+  <!-- Scroll-reveal JS -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const els = document.querySelectorAll('.fade-up');
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+      }, { threshold: 0.12 });
+      els.forEach(el => io.observe(el));
+    });
+  </script>
+</body>
+</html>
